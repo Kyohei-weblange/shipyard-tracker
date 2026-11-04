@@ -21,6 +21,39 @@
         border-radius: 8px;
         box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
       }
+      /* ボトルネックカード（赤背景を廃止し、クリーンで落ち着いたトーンに変更） */
+      .bottleneck-card {
+        background-color: #ffffff;
+        border: 1px solid #cbd5e0;
+        border-left: 6px solid #3182ce; /* 落ち着いたブルー、または警告時は状況に応じたアクセント */
+        padding: 15px 20px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      }
+      /* 平時・安心時のカードスタイル */
+      .bottleneck-card.normal {
+        background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+        border: 1px solid #9ae6b4;
+        border-left: 6px solid #38a169;
+      }
+      /* メッセージの共通デザイン（文字を大きく、中央揃え） */
+      .bottleneck-message {
+        font-size: 1.1em;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .bottleneck-card.normal .bottleneck-title {
+        color: #22543d;
+      }
+      .bottleneck-card.normal .bottleneck-value {
+        color: #234e52;
+      }
       .form-section {
         margin: 20px 0;
         padding: 15px;
@@ -156,6 +189,23 @@
       <h1>造船所 船体ブロック進捗管理システム</h1>
 
       <div id="message" class="alert"></div>
+
+      <!-- ボトルネック・進捗状況カード -->
+      <div class="bottleneck-card">
+        <div>
+          <div
+            id="bottleneckDisplay"
+            class="bottleneck-value"
+            style="color: #22543d; font-size: 1.05em"
+          >
+            現在、すべての工程がスムーズに進行しています（深刻な滞留なし）
+          </div>
+        </div>
+        <div style="font-size: 0.9em; color: #742a2a; text-align: right">
+          総ブロック数: <span id="totalBlocksCount">0</span> 件<br />
+          総重量: <span id="totalWeightCount">0.0</span> t
+        </div>
+      </div>
 
       <!-- 操作バー（フィルター＆登録ボタン） -->
       <div class="form-section">

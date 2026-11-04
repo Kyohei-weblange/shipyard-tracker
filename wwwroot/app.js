@@ -112,17 +112,61 @@ function initModal() {
   }
 }
 
-// ブロック一覧取得 API 呼び出し
+// ブロック一覧およびサマリー情報取得 API 呼び出し
 async function loadBlocks() {
   try {
+    // ブロック一覧取得
     const response = await fetch("/api/blocks");
     if (!response.ok) throw new Error("一覧の取得に失敗しました。");
     allBlocksCache = await response.json();
+
+    // サマリー（真のボトルネック分析結果など）取得
+    const summaryResponse = await fetch("/api/blocks/summary");
+    if (summaryResponse.ok) {
+      const summaryData = await summaryResponse.json();
+      updateSummaryUI(summaryData);
+    }
 
     updateShipFilterOptions();
     renderTable();
   } catch (err) {
     showMessage(err.message, true);
+  }
+}
+
+// サマリー情報（ボトルネック・総数・総重量）のUI反映
+function updateSummaryUI(summary) {
+  const bottleneckDisplay = document.getElementById("bottleneckDisplay");
+  const totalBlocksCount = document.getElementById("totalBlocksCount");
+  const totalWeightCount = document.getElementById("totalWeightCount");
+
+  if (bottleneckDisplay) {
+    const process = summary.bottleneckProcess || "なし";
+    const days = summary.daysInStatus || 0;
+    const THRESHOLD_DAYS = 3.0; // 3日以上を遅延判定とする
+
+    if (process !== "なし" && days >= THRESHOLD_DAYS) {
+      // 滞留発生時：アイコンなしでシャープに事実を伝える
+      bottleneckDisplay.innerHTML = `
+        <span style="color: #c53030; font-weight: 600;">
+          ${process} 工程で ${days} 日間の滞留が発生しています
+        </span>
+      `;
+    } else {
+      // 平時：クリーンで落ち着いたスマートな通知
+      bottleneckDisplay.innerHTML = `
+        <span style="color: #2d3748; font-weight: normal;">
+          現在、すべての工程がスムーズに進行しています
+        </span>
+      `;
+    }
+  }
+
+  if (totalBlocksCount) {
+    totalBlocksCount.textContent = summary.totalBlocks ?? 0;
+  }
+  if (totalWeightCount) {
+    totalWeightCount.textContent = (summary.totalWeightTons ?? 0).toFixed(1);
   }
 }
 

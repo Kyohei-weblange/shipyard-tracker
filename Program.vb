@@ -226,7 +226,23 @@ Module Program
             End Using
 
             ' ボトルネックとなる工程を特定（最も多いステータスの工程をボトルネックとする）
-            command.CommandText = "SELECT ProcessName, COUNT(*) FROM ShipBlocks WHERE Status <> '完成' GROUP BY ProcessName ORDER BY COUNT(*) DESC LIMIT 1"
+            ' command.CommandText = "
+            '   SELECT ROUND(julianday('now') - julianday(UpdatedAt), 1) As DaysInStatus FROM ShipBlocks WHERE Status <> '完成' GROUP BY ROUND(julianday('now') - julianday(UpdatedAt), 1) ORDER BY DaysInStatus DESC LIMIT 1
+            '   "
+            command.CommandText = "
+              SELECT
+                ProcessName,
+                Max(ROUND(julianday('now') - julianday(UpdatedAt), 1)) AS DaysInStatus
+              FROM
+                ShipBlocks
+              WHERE
+                Status <> '完成'
+              GROUP BY
+                ProcessName
+              ORDER BY
+                DaysInStatus DESC
+              LIMIT 1
+              "
             Using reader = command.ExecuteReader()
               If reader.Read() Then
                 bottleneckProcess = reader.GetString(0)
